@@ -6,15 +6,16 @@ from .models import User, Specialty, Doctor, Patient
 
 
 class AppointmentInline(admin.StackedInline):
-    """Appointments shown inside the Doctor page (Appointment has a FK to Doctor)."""
     model = Appointment
     extra = 0
     fields = ("patient", "appointment_date", "duration_minutes", "status", "reason")
 
 
 @admin.register(User)
-class CustomUserAdmin(UserAdmin):
-    pass
+class UserAdminpero(UserAdmin):
+    add_fieldsets = UserAdmin.add_fieldsets + (
+        ("Informations", {"fields": ("email", "first_name", "last_name")}),
+    )
 
 
 @admin.register(Specialty)
@@ -24,11 +25,11 @@ class SpecialtyAdmin(admin.ModelAdmin):
 
 
 class BaseProfileAdmin(admin.ModelAdmin):
-    """Hashes the password when it is set from the admin form."""
+
     identifier_field = None
 
     def get_readonly_fields(self, request, obj=None):
-        # Business identifiers cannot be modified after creation
+        
         readonly = list(super().get_readonly_fields(request, obj))
         if obj is not None:
             readonly.append(self.identifier_field)
@@ -38,7 +39,7 @@ class BaseProfileAdmin(admin.ModelAdmin):
         raw = form.cleaned_data.get("password")
         if raw:
             try:
-                identify_hasher(raw)  # already hashed -> leave as is
+                identify_hasher(raw)  
             except ValueError:
                 obj.set_password(raw)
         super().save_model(request, obj, form, change)
@@ -50,6 +51,10 @@ class DoctorPerso(BaseProfileAdmin):
     fields = ("username", "password", "first_name", "last_name", "email",
               "license_number", "phone", "specialties")
     list_display = ("username", "first_name", "last_name", "license_number", "phone")
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.set_password(obj.password)
+        return super().save_model(request, obj, form, change)
     search_fields = ("username", "last_name", "license_number")
     filter_horizontal = ("specialties",)
     inlines = [AppointmentInline]

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ doc }}</title>
+</head>
+<body>
+    <h1>{{ doc }}</h1>
+    <p>Téléphone : {{ doc.phone }}</p>
+    <p>Licence : {{ doc.license_number }}</p>
+
+    <h2>Rendez-vous</h2>
+    <ul>
+        {% for app in liste %}
+            <li>{{ app.appointment_date }} - {{ app.patient }} ({{ app.get_status_display }})</li>
+        {% empty %}
+            <li>Aucun rendez-vous.</li>
+        {% endfor %}
+    </ul>
+
+   
+</body>
+</html>
