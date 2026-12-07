@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier le rendez-vous</title>
+</head>
+<body>
+    <h1>Modifier le rendez-vous de {{ object.patient }}</h1>
+    <a href="{% url 'mesrdv' object.patient.pk %}">&larr; Retour aux rendez-vous</a>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form }}
+        <button type="submit">Enregistrer</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rendez-vous</title>
+</head>
+<body>
+    <h1>Rendez-vous de {{ patient }}</h1>
+    <a href="{% url 'listpatients' %}">&larr; Retour à la liste des patients</a>
+
+    <table border="1">
+        <tr>
+            <th>Date</th>
+            <th>Médecin</th>
+            <th>Motif</th>
+            <th>Durée</th>
+            <th>Statut</th>
+            <th>Action</th>
+        </tr>
+        {% for rdv in object_list %}
+            <tr>
+                <td>{{ rdv.appointment_date|date:"d/m/Y H:i" }}</td>
+                <td>{{ rdv.doctor }}</td>
+                <td>{{ rdv.reason }}</td>
+                <td>{{ rdv.duration_minutes }} min</td>
+                <td>{{ rdv.get_status_display }}</td>
+                <td>
+                    {% if rdv.status == "PENDING" %}
+                        <a href="{% url 'updaterdv' rdv.pk %}">Modifier</a> |
+                    {% endif %}
+                    <a href="{% url 'deleterdv' rdv.pk %}">Supprimer</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">Aucun rendez-vous.</td></tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
